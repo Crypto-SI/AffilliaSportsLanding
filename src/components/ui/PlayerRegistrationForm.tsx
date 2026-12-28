@@ -19,7 +19,7 @@ import {
   useDisclosure,
 } from '@chakra-ui/react';
 import { motion } from 'motion/react';
-import { supabase, type MailingListEntry, isSupabaseConfigured, safeSupabaseOperation } from '@/lib/supabase';
+import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 
 const MotionButton = motion.create(Button);
 
@@ -37,44 +37,6 @@ export function PlayerRegistrationForm({ trigger }: PlayerRegistrationFormProps)
   const [isSubmitting, setIsSubmitting] = useState(false);
   const toast = useToast();
 
-  // Test connection on component mount
-  React.useEffect(() => {
-    const testConnection = async () => {
-      try {
-        console.log('Testing Supabase connection...');
-        console.log('Supabase URL:', process.env.NEXT_PUBLIC_SUPABASE_URL);
-        console.log('Supabase Key (first 20 chars):', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.substring(0, 20));
-        console.log('Supabase client created:', !!supabase);
-        
-        // Simple connection test first
-        const { data, error } = await supabase
-          .from('affillia_mailing_list')
-          .select('id', { count: 'exact', head: true });
-        
-        if (error) {
-          console.error('Connection test failed - Full error:', {
-            message: error.message,
-            details: error.details,
-            hint: error.hint,
-            code: error.code,
-            fullError: error
-          });
-        } else {
-          console.log('Connection test successful:', data);
-        }
-      } catch (err) {
-        console.error('Connection test exception:', {
-          name: (err as any)?.name,
-          message: (err as any)?.message,
-          stack: (err as any)?.stack,
-          fullError: err
-        });
-      }
-    };
-    
-    testConnection();
-  }, []);
-
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({
@@ -85,7 +47,7 @@ export function PlayerRegistrationForm({ trigger }: PlayerRegistrationFormProps)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.name || !formData.email) {
       toast({
         title: 'Required fields missing',
@@ -97,80 +59,52 @@ export function PlayerRegistrationForm({ trigger }: PlayerRegistrationFormProps)
       return;
     }
 
+    if (!isSupabaseConfigured) {
+      toast({
+        title: 'Registration unavailable',
+        description: 'Our registration service is temporarily unavailable. Please try again later or contact us directly.',
+        status: 'error',
+        duration: 5000,
+        isClosable: true,
+      });
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      // Add more debugging to check Supabase client status
-      console.log('Supabase client check before submission:', {
-        isConfigured: isSupabaseConfigured,
-        clientExists: !!supabase,
-        fromMethod: typeof supabase.from === 'function',
-        insertMethod: typeof supabase.from?.('affillia_mailing_list')?.insert === 'function',
-      });
-
       const submissionData = {
         name: formData.name.trim(),
         email: formData.email.trim().toLowerCase(),
         phone: formData.phone.trim() || null,
       };
 
-      console.log('Submitting data:', submissionData);
+      const { error: insertError } = await supabase
+        .from('affillia_mailing_list')
+        .insert([submissionData]);
 
-      // Let's go back to using the Supabase client but with a simpler approach
-      try {
-        // First, let's check if we're using the mock client
-        if (!isSupabaseConfigured) {
-          console.warn('Using mock Supabase client - this will not work with the real database');
-        }
-        
-        // Try a very simple insert without chaining any methods
-        let insertError = null;
-        
-        try {
-          const insertResult = await supabase
-            .from('affillia_mailing_list')
-            .insert([submissionData]);
-            
-          insertError = insertResult.error;
-          console.log('Insert result:', insertResult);
-        } catch (e) {
-          console.error('Insert threw an exception:', e);
-          insertError = e;
-        }
-        
-        if (insertError) {
-          console.error('Insert error:', insertError);
-          
-          // Handle different types of error objects
-          let errorMessage = 'Database error occurred';
-          
-          if (typeof insertError === 'string') {
-            errorMessage = insertError;
-          } else if (insertError && typeof insertError === 'object') {
-            // Check if the error object has a message property
-            if (insertError.message) {
-              errorMessage = insertError.message;
-            } else if (Object.keys(insertError).length === 0) {
-              // Empty error object - likely a duplicate email
-              errorMessage = 'Email address may already be registered';
-            }
+      if (insertError) {
+        let errorMessage = 'Database error occurred';
+
+        if (typeof insertError === 'string') {
+          errorMessage = insertError;
+        } else if (insertError && typeof insertError === 'object') {
+          if (insertError.message) {
+            errorMessage = insertError.message;
+          } else if (Object.keys(insertError).length === 0) {
+            // Empty error object - likely a duplicate email
+            errorMessage = 'Email address may already be registered';
           }
-          
-          toast({
-            title: 'Registration failed',
-            description: errorMessage,
-            status: 'error',
-            duration: 5000,
-            isClosable: true,
-          });
-          return; // Exit early
         }
-        
-        // If we get here, the insert was successful
-        console.log('Insert successful!');
-      } catch (supabaseError) {
-        console.error('Supabase operation error:', supabaseError);
-        throw supabaseError;
+
+        toast({
+          title: 'Registration failed',
+          description: errorMessage,
+          status: 'error',
+          duration: 5000,
+          isClosable: true,
+        });
+        return; // Exit early
       }
 
       toast({
@@ -190,7 +124,7 @@ export function PlayerRegistrationForm({ trigger }: PlayerRegistrationFormProps)
 
       onClose();
     } catch (error) {
-      console.error('Unexpected error:', error);
+      console.error('Registration error:', error);
       toast({
         title: 'Registration failed',
         description: 'An unexpected error occurred. Please try again.',
@@ -234,7 +168,7 @@ export function PlayerRegistrationForm({ trigger }: PlayerRegistrationFormProps)
             <Text mb={6} color="neutral.600">
               Join our player performance portal to access exclusive trials, scout evaluations, and development opportunities.
             </Text>
-            
+
             <form onSubmit={handleSubmit}>
               <VStack spacing={4}>
                 <FormControl isRequired>
@@ -291,7 +225,7 @@ export function PlayerRegistrationForm({ trigger }: PlayerRegistrationFormProps)
                   >
                     Register Interest
                   </Button>
-                  
+
                   <Button
                     variant="ghost"
                     size="md"
@@ -308,4 +242,4 @@ export function PlayerRegistrationForm({ trigger }: PlayerRegistrationFormProps)
       </Modal>
     </>
   );
-} 
+}

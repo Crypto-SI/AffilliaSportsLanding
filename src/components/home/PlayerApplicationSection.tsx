@@ -61,7 +61,7 @@ export default function PlayerApplicationSection() {
             display={{ base: "none", lg: "block" }}
           >
             <Image
-              src="https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=300&h=400&fit=crop&crop=faces"
+              src="/images/decor/player-action-1.jpg"
               alt="Football player in action"
               width="200px"
               height="300px"
@@ -82,7 +82,7 @@ export default function PlayerApplicationSection() {
             display={{ base: "none", lg: "block" }}
           >
             <Image
-              src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=300&h=400&fit=crop&crop=faces"
+              src="/images/decor/player-portrait-1.jpg"
               alt="Professional football player"
               width="200px"
               height="300px"

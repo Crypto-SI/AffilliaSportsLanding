@@ -232,7 +232,7 @@ export default function AboutSection() {
                   
                   <Box flex="1">
                     <AnimatedText
-                      as="h4" 
+                      as="h3" 
                       fontSize="2xl" 
                       mb={4} 
                       fontWeight="400"
@@ -242,7 +242,7 @@ export default function AboutSection() {
                       Tom White
                     </AnimatedText>
                     <AnimatedText 
-                      as="h5" 
+                      as="h4" 
                       fontSize="lg" 
                       fontWeight="500" 
                       color="brand.500" 
@@ -291,7 +291,7 @@ export default function AboutSection() {
                   
                   <Box flex="1">
                     <AnimatedText
-                      as="h4" 
+                      as="h3" 
                       fontSize="2xl" 
                       mb={4} 
                       fontWeight="400"
@@ -301,7 +301,7 @@ export default function AboutSection() {
                       Carl Anthony
                     </AnimatedText>
                     <AnimatedText 
-                      as="h5" 
+                      as="h4" 
                       fontSize="lg" 
                       fontWeight="500" 
                       color="brand.500" 

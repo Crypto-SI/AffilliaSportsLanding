@@ -111,7 +111,7 @@ const AdvisorCard: React.FC<AdvisorCardProps> = ({
 
         <VStack align={isReversed ? "flex-end" : "flex-start"} spacing={3} flex="1" textAlign={isReversed ? "right" : "left"}>
           <Heading
-            as="h4"
+            as="h3"
             fontSize="2xl"
             fontWeight="400"
             color="neutral.900"

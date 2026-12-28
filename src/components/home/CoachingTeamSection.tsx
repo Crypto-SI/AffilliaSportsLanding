@@ -105,7 +105,7 @@ const CoachCard: React.FC<CoachCardProps> = ({
           />
         </Box>
         <Heading
-          as="h4"
+          as="h3"
           fontSize="xl"
           fontWeight="500"
           color="neutral.900"

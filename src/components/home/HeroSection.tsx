@@ -40,6 +40,7 @@ export default function HeroSection() {
             style={{ objectFit: 'cover' }}
             quality={90}
             priority
+            fetchPriority="high"
             sizes="100vw"
           />
         </motion.div>
