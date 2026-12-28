@@ -198,7 +198,7 @@ export default function CoachingTeamSection() {
               mx="auto"
               color="neutral.500"
             >
-              Meet the experts who we trust, we work closely with these people to ensure our clients get the best service and that we identify the absolute best opportunites.
+              Meet the experts who we trust, we work closely with these people to ensure our clients get the best service and that we identify the absolute best opportunities.
             </Text>
           </Box>
         </AnimatedBox>
