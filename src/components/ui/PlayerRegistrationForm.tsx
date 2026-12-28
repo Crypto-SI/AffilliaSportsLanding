@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import {
   Box,
   Button,
+  Checkbox,
   FormControl,
   FormLabel,
   Input,
@@ -35,6 +36,7 @@ export function PlayerRegistrationForm({ trigger }: PlayerRegistrationFormProps)
     phone: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const toast = useToast();
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -54,6 +56,17 @@ export function PlayerRegistrationForm({ trigger }: PlayerRegistrationFormProps)
         description: 'Please enter your name and email address.',
         status: 'error',
         duration: 3000,
+        isClosable: true,
+      });
+      return;
+    }
+
+    if (!consentAccepted) {
+      toast({
+        title: 'Consent required',
+        description: 'Please accept the Privacy Policy before registering.',
+        status: 'warning',
+        duration: 5000,
         isClosable: true,
       });
       return;
@@ -210,6 +223,29 @@ export function PlayerRegistrationForm({ trigger }: PlayerRegistrationFormProps)
                     focusBorderColor="brand.500"
                   />
                 </FormControl>
+
+                <Checkbox
+                  isChecked={consentAccepted}
+                  onChange={(e) => setConsentAccepted(e.target.checked)}
+                  colorScheme="blue"
+                  size="sm"
+                  alignItems="flex-start"
+                  pt={1}
+                >
+                  <Text fontSize="sm" color="neutral.600">
+                    I agree to the{' '}
+                    <Text
+                      as="a"
+                      href="/privacy"
+                      color="brand.500"
+                      textDecoration="underline"
+                    >
+                      Privacy Policy
+                    </Text>{' '}
+                    and consent to Affillia Sports storing and using my
+                    information to assess my application.
+                  </Text>
+                </Checkbox>
 
                 <VStack spacing={3} width="full" pt={4}>
                   <Button

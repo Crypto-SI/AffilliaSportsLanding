@@ -18,6 +18,7 @@ import {
   Select,
   Textarea,
   Text,
+  Checkbox,
   Alert,
   AlertIcon,
   AlertTitle,
@@ -105,6 +106,7 @@ export default function PlayerApplicationForm({ isOpen, onClose }: PlayerApplica
   });
   
   const [ageCalculation, setAgeCalculation] = useState<AgeCalculation | null>(null);
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const [validation, setValidation] = useState<ValidationState>({
     isValid: false,
     errors: {},
@@ -614,6 +616,17 @@ export default function PlayerApplicationForm({ isOpen, onClose }: PlayerApplica
     
     // Clear any previous errors
     clearError();
+
+    if (!consentAccepted) {
+      toast({
+        title: 'Consent required',
+        description: 'Please accept the Privacy Policy before submitting your application.',
+        status: 'warning',
+        duration: 5000,
+        isClosable: true,
+      });
+      return;
+    }
     
     // Mark all fields as touched for validation display
     const allFieldsTouched = Object.keys(formData).reduce((acc, key) => {
@@ -1200,6 +1213,32 @@ export default function PlayerApplicationForm({ isOpen, onClose }: PlayerApplica
                       </Box>
                     </Alert>
                   )}
+
+                  <VStack spacing={3} width="full" align="stretch">
+                    <Checkbox
+                      isChecked={consentAccepted}
+                      onChange={(e) => setConsentAccepted(e.target.checked)}
+                      colorScheme="blue"
+                      size="sm"
+                      alignItems="flex-start"
+                      pt={1}
+                    >
+                      <Text fontSize="sm" color="neutral.600">
+                        I agree to the{' '}
+                        <Text
+                          as="a"
+                          href="/privacy"
+                          color="brand.500"
+                          textDecoration="underline"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          Privacy Policy
+                        </Text>{' '}
+                        and consent to Affillia Sports storing and using this
+                        information to assess the application.
+                      </Text>
+                    </Checkbox>
+                  </VStack>
 
                   <Button
                     type="submit"
